@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Pom's Brain Break 🐕</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#FFF8F0;--peach:#FFE5CC;--orange:#FF8C42;--soft-orange:#FFAB70;
+  --deep-orange:#E86A1A;--yellow:#FFE066;--pink:#FFD6E7;--mint:#D4F5E9;
+  --lavender:#E8DDFF;--text:#5C3D2E;--text-light:#9B7060;--white:#FFFDF9;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);font-family:'Nunito',sans-serif;color:var(--text)}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,transform .5s}
+.screen.hidden{opacity:0;pointer-events:none;transform:scale(.97)}
+
+.float-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fi{position:absolute;animation:floatUp linear infinite;opacity:.5}
+@keyframes floatUp{0%{transform:translateY(105vh) rotate(0deg);opacity:0}10%{opacity:.5}90%{opacity:.5}100%{transform:translateY(-80px) rotate(360deg);opacity:0}}
+
+.card{background:var(--white);border-radius:32px;position:relative;z-index:2;box-shadow:0 20px 60px rgba(255,140,66,.16),0 4px 14px rgba(255,140,66,.09)}
+
+.btn-p{background:linear-gradient(135deg,var(--orange),var(--deep-orange));color:#fff;border:none;border-radius:50px;font-family:'Baloo 2',sans-serif;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(232,106,26,.32);transition:transform .13s,box-shadow .13s}
+.btn-p:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 10px 28px rgba(232,106,26,.42)}
+.btn-p:active{transform:scale(.96)}
+
+@keyframes pomBounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+
+/* ═══ START ═══ */
+#startScreen{background:var(--cream)}
+.start-card{padding:46px 52px;text-align:center;max-width:470px;width:92%}
+.start-pom{font-size:clamp(72px,16vw,110px);display:block;animation:pomBounce 2.4s ease-in-out infinite;margin-bottom:6px}
+.start-title{font-family:'Baloo 2',sans-serif;font-size:clamp(26px,6vw,40px);font-weight:800;color:var(--deep-orange);line-height:1.1;margin-bottom:6px}
+.start-sub{font-size:14px;color:var(--text-light);margin-bottom:28px;line-height:1.55}
+.btn-start{font-size:20px;padding:15px 42px}
+.start-tip{font-size:12px;color:var(--text-light);margin-top:16px}
+
+/* ═══ SELECT ═══ */
+#selectScreen{background:var(--cream);overflow-y:auto;align-items:flex-start;justify-content:flex-start}
+.select-inner{position:relative;z-index:2;width:100%;max-width:700px;padding:28px 20px 48px;text-align:center;margin:0 auto}
+.select-title{font-family:'Baloo 2',sans-serif;font-size:clamp(22px,5vw,30px);font-weight:800;color:var(--deep-orange);margin-bottom:4px}
+.select-sub{font-size:13px;color:var(--text-light);margin-bottom:22px}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}
+.game-card{background:var(--white);border-radius:22px;padding:22px 20px;cursor:pointer;border:2px solid transparent;transition:transform .18s,border-color .18s,box-shadow .18s;box-shadow:0 5px 20px rgba(255,140,66,.09);text-align:left}
+.game-card:hover{transform:translateY(-4px) scale(1.02);border-color:var(--soft-orange);box-shadow:0 13px 32px rgba(255,140,66,.2)}
+.game-card:active{transform:scale(.98)}
+.gc-icon{font-size:40px;margin-bottom:8px;display:block}
+.gc-title{font-family:'Baloo 2',sans-serif;font-size:17px;font-weight:700;color:var(--deep-orange);margin-bottom:4px}
+.gc-desc{font-size:12px;color:var(--text-light);line-height:1.45}
+.gc-tag{display:inline-block;background:rgba(255,140,66,.12);color:var(--deep-orange);border-radius:20px;font-size:11px;font-weight:700;padding:3px 10px;margin-top:7px}
+
+/* ═══ HUD ═══ */
+.hud{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(255,248,240,.92);backdrop-filter:blur(8px);border-bottom:1.5px solid rgba(255,140,66,.16)}
+.hud-label{font-size:12px;font-weight:700;color:var(--text-light);white-space:nowrap}
+.energy-wrap{flex:1;background:rgba(255,140,66,.15);border-radius:20px;height:15px;overflow:hidden;max-width:280px}
+.energy-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--soft-orange),var(--orange));transition:width .4s ease;width:0%}
+.hud-score{font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:700;color:var(--deep-orange);min-width:48px;text-align:right}
+.hud-timer{font-size:12px;color:var(--text-light);font-weight:600;white-space:nowrap}
+.hud-name{font-size:11px;font-weight:800;color:var(--soft-orange);white-space:nowrap}
+.music-btn,.hud-home{background:none;border:1.5px solid rgba(255,140,66,.32);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.music-btn:hover,.hud-home:hover{background:rgba(255,140,66,.1)}
+
+/* ═══ TOAST ═══ */
+.msg-toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--white);border:1.5px solid rgba(255,140,66,.28);border-radius:22px;padding:10px 22px;font-size:14px;font-weight:700;color:var(--text);box-shadow:0 8px 22px rgba(255,140,66,.18);z-index:80;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap;max-width:88vw}
+.msg-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══ PARTICLES ═══ */
+.par{position:fixed;pointer-events:none;z-index:90;font-size:20px;animation:parFly .85s ease-out forwards}
+@keyframes parFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(.3)}}
+.score-pop{position:fixed;pointer-events:none;z-index:91;font-family:'Baloo 2',sans-serif;font-size:17px;font-weight:800;color:var(--deep-orange);animation:sPop .75s ease-out forwards}
+@keyframes sPop{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-46px)}}
+
+/* ═══ GAME 1 – HAPPY WALK ═══ */
+#g1Screen{padding:0}
+#g1Canvas{position:absolute;inset:0;width:100%;height:100%}
+.mobile-pad{position:fixed;bottom:0;left:0;right:0;z-index:30;display:none;align-items:center;justify-content:center;padding:10px 16px 22px;background:rgba(255,248,240,.85);backdrop-filter:blur(6px);border-top:1px solid rgba(255,140,66,.13)}
+.d-pad{display:grid;grid-template-areas:". up ." "left . right" ". down .";grid-template-columns:50px 50px 50px;grid-template-rows:50px 50px 50px;gap:3px}
+.d-btn{background:var(--white);border:1.5px solid rgba(255,140,66,.28);border-radius:10px;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none}
+.d-btn:active,.d-btn.pressed{background:rgba(255,140,66,.18)}
+.d-btn[data-dir=up]{grid-area:up}.d-btn[data-dir=left]{grid-area:left}.d-btn[data-dir=right]{grid-area:right}.d-btn[data-dir=down]{grid-area:down}
+@media(max-width:600px){.mobile-pad{display:flex}.start-card{padding:34px 24px}}
+
+/* ═══ GAME 2 – BUBBLE POP ═══ */
+#g2Screen{background:radial-gradient(ellipse at 40% 30%,#FFF3E6 0%,#FFE8D0 60%,#FFD9B0 100%)}
+#g2Area{position:absolute;inset:50px 0 0 0;overflow:hidden}
+.bubble{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s;user-select:none;animation:bRise linear forwards}
+.bubble:hover{transform:scale(1.13)}
+.bubble:active{transform:scale(.85)}
+@keyframes bRise{0%{opacity:0;transform:translateY(0) scale(.55)}8%{opacity:1;transform:translateY(-4%) scale(1)}100%{opacity:.55;transform:translateY(-115vh) scale(.88)}}
+
+/* ═══ GAME 3 – MEMORY ═══ */
+#g3Screen{background:radial-gradient(ellipse at 60% 40%,#FFF0F8 0%,#FFE4EE 60%,#FFD4E4 100%)}
+#g3Area{position:absolute;inset:50px 0 0 0;display:flex;align-items:center;justify-content:center;padding:16px}
+.mem-grid{display:grid;gap:9px;max-width:420px;width:100%}
+.mem-card{aspect-ratio:1;border-radius:14px;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .38s;border:none;background:none}
+.mem-card.flipped,.mem-card.matched{transform:rotateY(180deg)}
+.mem-front,.mem-back{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mem-front{background:linear-gradient(135deg,#FFBD80,#FF9040)}
+.mem-front::after{content:'🐾';font-size:20px}
+.mem-back{background:var(--white);border:2px solid rgba(255,140,66,.18);transform:rotateY(180deg);font-size:26px}
+.mem-card.matched .mem-back{background:rgba(255,200,120,.15);border-color:var(--soft-orange)}
+
+/* ═══ GAME 4 – BREATHING ═══ */
+#g4Screen{background:radial-gradient(ellipse at 50% 40%,#F0F4FF 0%,#E4EEFF 60%,#D8E5FF 100%)}
+#g4Area{position:absolute;inset:50px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px}
+.breath-title{font-family:'Baloo 2',sans-serif;font-size:clamp(16px,3.5vw,22px);font-weight:800;color:#5060AA;text-align:center}
+.breath-pom-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:220px;height:220px}
+.breath-ring{border-radius:50%;border:2px solid rgba(120,140,255,.25);position:absolute;inset:0}
+.breath-circle{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#B0C0FF,#8090EE);display:flex;align-items:center;justify-content:center;font-size:46px;transition:transform 4s ease-in-out,background 1s}
+.breath-label{font-family:'Baloo 2',sans-serif;font-size:clamp(18px,4vw,26px);font-weight:800;color:#5060AA;text-align:center}
+.breath-count{font-size:clamp(34px,7vw,50px);font-weight:900;color:#8090EE;font-family:'Baloo 2',sans-serif;line-height:1}
+.breath-sub{font-size:13px;color:#8090BB;text-align:center}
+.breath-bar-wrap{width:min(260px,78vw);height:9px;background:rgba(120,140,255,.18);border-radius:9px;overflow:hidden}
+.breath-bar-fill{height:100%;border-radius:9px;background:linear-gradient(90deg,#B0C0FF,#8090EE);transition:width .5s linear;width:0%}
+
+/* ═══ GAME 5 – PAINT ═══ */
+#g5Screen{padding:0}
+#g5Canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.paint-palette{position:fixed;bottom:0;left:0;right:0;z-index:42;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px 20px;background:rgba(255,248,240,.92);backdrop-filter:blur(6px);border-top:1px solid rgba(255,140,66,.13);flex-wrap:wrap}
+.pal-swatch{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .13s,border-color .13s;flex-shrink:0}
+.pal-swatch.active,.pal-swatch:hover{transform:scale(1.24);border-color:#5C3D2E}
+.pal-size{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-light);font-weight:700}
+.pal-size input{width:72px;accent-color:var(--orange)}
+.pal-clear{background:none;border:1.5px solid rgba(255,140,66,.32);border-radius:18px;padding:5px 14px;font-size:11px;font-weight:700;color:var(--text-light);cursor:pointer}
+.pal-clear:hover{background:rgba(255,140,66,.08)}
+.paint-hud{position:fixed;top:0;left:0;right:0;z-index:41;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(255,248,240,.92);backdrop-filter:blur(8px);border-bottom:1.5px solid rgba(255,140,66,.16)}
+.paint-hud span{flex:1;font-family:'Baloo 2',sans-serif;font-size:13px;font-weight:800;color:var(--soft-orange)}
+
+/* ═══ END ═══ */
+#endScreen{background:var(--cream)}
+.end-card{padding:44px 48px;text-align:center;max-width:400px;width:90%}
+.end-pom{font-size:76px;animation:pomBounce 2.4s ease-in-out infinite;display:block;margin-bottom:6px}
+.end-title{font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;color:var(--deep-orange);margin-bottom:6px}
+.end-msg{font-size:14px;color:var(--text-light);line-height:1.6;margin-bottom:16px;white-space:pre-line}
+.end-stars{font-size:24px;margin-bottom:8px;letter-spacing:3px}
+.end-score{font-family:'Baloo 2',sans-serif;font-size:17px;font-weight:700;color:var(--orange);margin-bottom:20px}
+.end-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-again{font-size:15px;padding:11px 28px}
+.btn-menu{background:none;border:1.5px solid rgba(255,140,66,.4);border-radius:50px;padding:11px 24px;font-family:'Baloo 2',sans-serif;font-size:14px;font-weight:700;color:var(--text-light);cursor:pointer}
+.btn-menu:hover{background:rgba(255,140,66,.07)}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="startScreen" class="screen">
+  <div class="float-bg" id="startBg"></div>
+  <div class="card start-card">
+    <span class="start-pom">🐕</span>
+    <h1 class="start-title">Pom's Brain Break</h1>
+    <p class="start-sub">สมองล้าไปหน่อยเหรอ? มาเล่นกับน้องหมาส้มกันก่อนนะ 🍊<br>5 mini-games · no stress · just vibes ✨</p>
+    <button class="btn-p btn-start" id="btnStart">Take a Brain Break ✨</button>
+    <p class="start-tip">🖱 Mouse · Arrow Keys · Touch</p>
+  </div>
+</div>
+
+<!-- SELECT -->
+<div id="selectScreen" class="screen hidden">
+  <div class="float-bg" id="selBg"></div>
+  <div class="select-inner">
+    <h2 class="select-title">Which vibe today? 🐕</h2>
+    <p class="select-sub">เลือกเกมที่ใช่สำหรับอารมณ์ตอนนี้เลย</p>
+    <div class="games-grid">
+      <div class="game-card" data-game="1">
+        <span class="gc-icon">🌸</span>
+        <div class="gc-title">Happy Walk</div>
+        <div class="gc-desc">Guide Pom through a cozy meadow collecting floating treats &amp; stars. Gentle &amp; satisfying.</div>
+        <span class="gc-tag">🖱 Move</span>
+      </div>
+      <div class="game-card" data-game="2">
+        <span class="gc-icon">🫧</span>
+        <div class="gc-title">Bubble Pop</div>
+        <div class="gc-desc">Tap cute rising bubbles before they drift away. Each pop is instant dopamine.</div>
+        <span class="gc-tag">👆 Tap</span>
+      </div>
+      <div class="game-card" data-game="3">
+        <span class="gc-icon">🃏</span>
+        <div class="gc-title">Memory Match</div>
+        <div class="gc-desc">Flip cards and find matching pairs. Gentle focus challenge for a wandering brain.</div>
+        <span class="gc-tag">🧠 Memory</span>
+      </div>
+      <div class="game-card" data-game="4">
+        <span class="gc-icon">🌬</span>
+        <div class="gc-title">Breathing Buddy</div>
+        <div class="gc-desc">Pom guides you through a calm 4-4-4 breathing rhythm. No game, pure peace.</div>
+        <span class="gc-tag">🧘 Relax</span>
+      </div>
+      <div class="game-card" data-game="5">
+        <span class="gc-icon">🎨</span>
+        <div class="gc-title">Pom's Canvas</div>
+        <div class="gc-desc">Free doodle pad with dreamy colors. Draw anything. No rules. Just paint &amp; chill.</div>
+        <span class="gc-tag">✏️ Creative</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHARED HUD -->
+<div class="hud hidden" id="gameHud">
+  <span class="hud-name" id="hudName">🌸</span>
+  <span class="hud-label">🧠</span>
+  <div class="energy-wrap"><div class="energy-fill" id="energyFill"></div></div>
+  <span class="hud-score" id="hudScore">0</span>
+  <span class="hud-timer" id="hudTimer">2:00</span>
+  <button class="music-btn" id="musicBtn">🎵</button>
+  <button class="hud-home" id="hudHome" title="Menu">🏠</button>
+</div>
+
+<!-- TOAST -->
+<div class="msg-toast" id="msgToast"></div>
+
+<!-- GAME 1: HAPPY WALK -->
+<div id="g1Screen" class="screen hidden">
+  <canvas id="g1Canvas"></canvas>
+  <div class="mobile-pad" id="mobilePad">
+    <div class="d-pad">
+      <button class="d-btn" data-dir="up">▲</button>
+      <button class="d-btn" data-dir="left">◀</button>
+      <button class="d-btn" data-dir="right">▶</button>
+      <button class="d-btn" data-dir="down">▼</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME 2: BUBBLE POP -->
+<div id="g2Screen" class="screen hidden">
+  <div id="g2Area"></div>
+</div>
+
+<!-- GAME 3: MEMORY MATCH -->
+<div id="g3Screen" class="screen hidden">
+  <div id="g3Area">
+    <div class="mem-grid" id="memGrid"></div>
+  </div>
+</div>
+
+<!-- GAME 4: BREATHING -->
+<div id="g4Screen" class="screen hidden">
+  <div id="g4Area">
+    <div class="breath-title">น้องหมาจะช่วยหายใจด้วยกันนะ 🐕</div>
+    <div class="breath-pom-wrap">
+      <div class="breath-ring" id="breathRing"></div>
+      <div class="breath-circle" id="breathCircle">🐕</div>
+    </div>
+    <div class="breath-label" id="breathLabel">Get ready...</div>
+    <div class="breath-count" id="breathCount">3</div>
+    <div class="breath-sub" id="breathSub">Follow Pom's rhythm</div>
+    <div class="breath-bar-wrap"><div class="breath-bar-fill" id="breathBarFill"></div></div>
+  </div>
+</div>
+
+<!-- GAME 5: PAINT -->
+<div id="g5Screen" class="screen hidden">
+  <canvas id="g5Canvas"></canvas>
+  <div class="paint-hud" id="paintHudEl">
+    <span>🎨 Pom's Canvas — paint freely!</span>
+    <button class="pal-clear" id="paintClear">🗑 Clear</button>
+    <button class="music-btn" id="paintMusicBtn">🎵</button>
+    <button class="hud-home" id="paintHome">🏠</button>
+  </div>
+  <div class="paint-palette" id="paintPalette">
+    <div class="pal-size">Size <input type="range" id="brushSize" min="3" max="44" value="12"></div>
+  </div>
+</div>
+
+<!-- END -->
+<div id="endScreen" class="screen hidden">
+  <div class="float-bg" id="endBg"></div>
+  <div class="card end-card">
+    <span class="end-pom">🐕</span>
+    <div class="end-stars" id="endStars">⭐⭐⭐</div>
+    <h2 class="end-title" id="endTitle">Great job! 🎉</h2>
+    <p class="end-msg" id="endMsg">You took a real break!</p>
+    <p class="end-score" id="endScore">Score: 0</p>
+    <div class="end-btns">
+      <button class="btn-p btn-again" id="btnAgain">Play Again 🐾</button>
+      <button class="btn-menu" id="btnMenu">Choose Game 🎮</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════ AUDIO ══════════════════════════ */
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+let musicOn = true, mgain = null, mNodes = [], mTimer = null;
+
+function playNote(freq, start, dur, vol = .13, wave = 'sine') {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.connect(g); g.connect(mgain || AC.destination);
+  o.type = wave; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(vol, start + .04);
+  g.gain.exponentialRampToValueAtTime(.001, start + dur);
+  o.start(start); o.stop(start + dur + .04);
+  return o;
+}
+
+function startMusic() {
+  if (!musicOn) return;
+  stopMusic();
+  mgain = AC.createGain(); mgain.gain.value = .18;
+  const comp = AC.createDynamicsCompressor();
+  mgain.connect(comp); comp.connect(AC.destination);
+  const mel = [262, 294, 330, 349, 392, 349, 330, 294];
+  const har = [196, 220, 247, 261, 294, 261, 247, 220];
+  const step = 60 / 78; let t = AC.currentTime + .1;
+  function loop() {
+    mel.forEach((f, i) => {
+      mNodes.push(playNote(f, t + i * step, step * .75, .09));
+      mNodes.push(playNote(har[i], t + i * step, step * .75, .055, 'triangle'));
+    });
+    t += mel.length * step;
+    if (musicOn) mTimer = setTimeout(loop, (mel.length * step - .1) * 1000);
+  }
+  loop();
+}
+
+function stopMusic() {
+  clearTimeout(mTimer);
+  mNodes.forEach(o => { try { o.stop(); } catch (e) {} });
+  mNodes = [];
+}
+
+function sfxPop(pitch = 600) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.connect(g); g.connect(AC.destination); o.type = 'sine';
+  o.frequency.setValueAtTime(pitch, AC.currentTime);
+  o.frequency.exponentialRampToValueAtTime(pitch * .3, AC.currentTime + .18);
+  g.gain.setValueAtTime(.2, AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .2);
+  o.start(); o.stop(AC.currentTime + .22);
+}
+
+function sfxCollect() {
+  [523, 659, 784].forEach((f, i) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.connect(g); g.connect(AC.destination); o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(.16, AC.currentTime + i * .05);
+    g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .28);
+    o.start(AC.currentTime + i * .05); o.stop(AC.currentTime + .32);
+  });
+}
+
+function sfxMatch() {
+  [440, 550, 660, 880].forEach((f, i) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.connect(g); g.connect(AC.destination); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(.13, AC.currentTime + i * .06);
+    g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .3);
+    o.start(AC.currentTime + i * .06); o.stop(AC.currentTime + .35);
+  });
+}
+
+function sfxStep() {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.connect(g); g.connect(AC.destination); o.type = 'sine';
+  o.frequency.value = 175 + Math.random() * 40;
+  g.gain.setValueAtTime(.028, AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .07);
+  o.start(); o.stop(AC.currentTime + .08);
+}
+
+/* ══════════════════════════ UTILS ══════════════════════════ */
+const MSGS = [
+  "You're doing amazing! 🌟", "พักแป๊บแล้วไปต่อได้ 🍊", "Great job! Keep going 🐾",
+  "You're doing fine ✨", "สู้ๆ นะ! 💛", "Every step counts 🌸",
+  "Breathe in, breathe out 🌬", "น้องหมาเชียร์อยู่นะ 🐕", "You deserve this break 💖",
+  "Almost there! ⚡", "Keep going! 🌈", "Good vibes only ✌",
+  "สมองกำลังชาร์จอยู่ 🔋", "You're a star ⭐", "คิดบวกไว้นะ 🌻",
+  "So proud of you! 🥹", "ไม่มีอะไรเร่งรีบ ค่อยๆ ทำ 🍃"
+];
+const END_MSGS = [
+  "You took a real break.\nNow you're ready for anything! 💪",
+  "สมองชาร์จแล้ว! Ready to go! ⚡",
+  "That was so relaxing~\nYou did great, friend 🌸",
+  "น้องหมาภูมิใจในตัวเธอมาก 🐕💛",
+  "Brain fully refreshed! 🧠✨",
+  "หายเหนื่อยรึยัง? You've got this! 🌈"
+];
+
+let toastTimer = null;
+function toast(txt) {
+  clearTimeout(toastTimer);
+  const el = document.getElementById('msgToast');
+  el.textContent = txt; el.classList.add('show');
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function spawnParticles(x, y) {
+  const emojis = ['✨', '⭐', '💛', '🌸', '🍊', '🎀'];
+  for (let i = 0; i < 7; i++) {
+    const el = document.createElement('div'); el.className = 'par';
+    el.textContent = emojis[i % emojis.length];
+    const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 55;
+    el.style.cssText = `left:${x}px;top:${y}px;--px:${Math.cos(a) * d}px;--py:${Math.sin(a) * d - 26}px`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 900);
+  }
+  const pop = document.createElement('div'); pop.className = 'score-pop';
+  pop.textContent = '+1'; pop.style.cssText = `left:${x}px;top:${y - 6}px`;
+  document.body.appendChild(pop); setTimeout(() => pop.remove(), 800);
+}
+
+function makeFBG(id) {
+  const el = document.getElementById(id); if (!el) return;
+  const floats = ['🌸', '⭐', '🍊', '💛', '🌈', '🍩', '🎀', '🌼', '🍀', '✨', '🫧', '🐾'];
+  for (let i = 0; i < 18; i++) {
+    const f = document.createElement('div'); f.className = 'fi';
+    f.textContent = floats[i % floats.length];
+    f.style.cssText = `left:${Math.random() * 100}%;font-size:${16 + Math.random() * 18}px;animation-duration:${9 + Math.random() * 11}s;animation-delay:-${Math.random() * 18}s`;
+    el.appendChild(f);
+  }
+}
+['startBg', 'selBg', 'endBg'].forEach(makeFBG);
+
+/* ══════════════════════════ ROUTING ══════════════════════════ */
+let activeGame = 0, lastGameId = 1;
+const ALL_SCREENS = ['startScreen', 'selectScreen', 'g1Screen', 'g2Screen', 'g3Screen', 'g4Screen', 'g5Screen', 'endScreen'];
+
+function showScreen(id) {
+  ALL_SCREENS.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+  const gameScreens = ['g1Screen', 'g2Screen', 'g3Screen', 'g4Screen'];
+  document.getElementById('gameHud').classList.toggle('hidden', !gameScreens.includes(id));
+  document.getElementById('paintHudEl').style.display = id === 'g5Screen' ? 'flex' : 'none';
+  document.getElementById('paintPalette').style.display = id === 'g5Screen' ? 'flex' : 'none';
+  if (id === 'g1Screen') document.getElementById('mobilePad').style.display = window.innerWidth <= 600 ? 'flex' : 'none';
+}
+
+/* ══════════════════════════ SHARED GAME STATE ══════════════════════════ */
+let score = 0, energy = 0, gameTimer = 0, gameRunning = false;
+let animId = null;
+const DURATION = 120;
+
+function updateHUD() {
+  document.getElementById('energyFill').style.width = energy + '%';
+  document.getElementById('hudScore').textContent = score;
+  const m = Math.floor(gameTimer / 60), s = Math.floor(gameTimer % 60);
+  document.getElementById('hudTimer').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function endGame(finalScore, gameTitle) {
+  gameRunning = false;
+  stopMusic();
+  cancelAnimationFrame(animId);
+  g2Stop(); g3Stop(); g4Stop();
+  document.getElementById('endTitle').textContent = gameTitle || 'Great job! 🎉';
+  document.getElementById('endMsg').textContent = END_MSGS[Math.floor(Math.random() * END_MSGS.length)];
+  document.getElementById('endScore').textContent = `Score: ${finalScore} ✨`;
+  document.getElementById('endStars').textContent = finalScore >= 20 ? '⭐⭐⭐' : finalScore >= 10 ? '⭐⭐' : '⭐';
+  showScreen('endScreen');
+}
+
+function goHome() {
+  gameRunning = false; cancelAnimationFrame(animId);
+  g2Stop(); g3Stop(); g4Stop(); stopMusic();
+  showScreen('selectScreen');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GAME 1 – HAPPY WALK
+══════════════════════════════════════════════════════════════ */
+const c1 = document.getElementById('g1Canvas');
+const x1 = c1.getContext('2d');
+let p1 = { x: 0, y: 0, vx: 0, vy: 0, facing: 1, state: 'idle', frame: 0, ft: 0, wag: 0 };
+let g1Items = [], g1Clouds = [];
+let g1Keys = { ArrowUp: false, ArrowLeft: false, ArrowRight: false, ArrowDown: false };
+let g1Mouse = null, g1StepT = 0, g1LastT = 0;
+const G1_ITEMS = ['⭐', '🍊', '🍩', '🌸', '🌈', '💛', '🍀', '🎀', '🍓', '🫧', '🌼', '🍪'];
+
+function g1Resize() { c1.width = window.innerWidth; c1.height = window.innerHeight; }
+window.addEventListener('resize', g1Resize); g1Resize();
+
+function g1SpawnItem() {
+  const hud = 60, mob = window.innerWidth < 600 ? 76 : 0, m = 55;
+  g1Items.push({
+    x: m + Math.random() * (c1.width - m * 2),
+    y: hud + m + Math.random() * (c1.height - hud - mob - m * 2),
+    emoji: G1_ITEMS[Math.floor(Math.random() * G1_ITEMS.length)],
+    bob: Math.random() * Math.PI * 2, bs: .6 + Math.random() * .8,
+    scale: 1, glow: 0, collected: false
+  });
+}
+
+function g1SpawnCloud() {
+  g1Clouds.push({
+    x: c1.width + 120, y: 40 + Math.random() * (c1.height * .38),
+    w: 80 + Math.random() * 110, h: 28 + Math.random() * 38,
+    speed: .22 + Math.random() * .35, a: .32 + Math.random() * .28
+  });
+}
+
+// ── DRAW POM (shared) ──
+function drawPom(ctx, x, y, facing, state, frame, wag) {
+  ctx.save(); ctx.translate(x, y); if (facing < 0) ctx.scale(-1, 1);
+  const t = Date.now() / 1000;
+  const sq = state === 'walk' ? Math.sin(frame * .8) * .04 : 0;
+  const br = state === 'idle' ? Math.sin(t * 1.5) * .015 : 0;
+  ctx.scale(1 + sq + br, 1 - sq * .5 - br * .5);
+  // shadow
+  ctx.save(); ctx.globalAlpha = .1; ctx.fillStyle = '#8B4513';
+  ctx.beginPath(); ctx.ellipse(0, 30, 22, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  // tail
+  const tw = Math.sin(wag * .18) * .6;
+  ctx.save(); ctx.translate(-6, -5); ctx.rotate(tw + .3);
+  ctx.fillStyle = '#FF8C3A'; ctx.beginPath(); ctx.ellipse(-12, -8, 16, 12, Math.PI / 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FFC080'; ctx.beginPath(); ctx.ellipse(-18, -14, 9, 7, Math.PI / 4, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // body
+  const by = state === 'walk' ? Math.sin(frame * .8) * 1.5 : 0;
+  ctx.fillStyle = '#FF9040'; ctx.beginPath(); ctx.ellipse(0, 5 + by, 20, 18, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FFD0A0'; ctx.beginPath(); ctx.ellipse(4, 8 + by, 12, 11, -.2, 0, Math.PI * 2); ctx.fill();
+  // legs
+  const ls = state === 'walk' ? Math.sin(frame * .8) * 6 : 0;
+  [[-8, 24, -ls], [6, 24, ls]].forEach(([lx, ly, r]) => {
+    ctx.save(); ctx.translate(lx, ly + by); ctx.rotate(r * Math.PI / 180);
+    ctx.fillStyle = '#E07030'; ctx.beginPath(); ctx.roundRect(-4, -3, 8, 14, 4); ctx.fill();
+    ctx.fillStyle = '#C05020'; ctx.beginPath(); ctx.ellipse(0, 11, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+  // head
+  const hb = state === 'idle' ? Math.sin(t * 1.5) * 2 : by * .5;
+  ctx.save(); ctx.translate(6, -12 + hb);
+  ctx.fillStyle = '#FF9040'; ctx.beginPath(); ctx.ellipse(0, 0, 16, 14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FF7A28';
+  ctx.beginPath(); ctx.ellipse(-5, -6, 10, 8, -.6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(5, -6, 10, 8, .6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#FFD090'; ctx.beginPath(); ctx.ellipse(2, 2, 11, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#E07030';
+  ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(-16, -22); ctx.lineTo(-3, -12); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(10, -10); ctx.lineTo(16, -22); ctx.lineTo(3, -12); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FFB880';
+  ctx.beginPath(); ctx.moveTo(-10, -11); ctx.lineTo(-14, -20); ctx.lineTo(-5, -13); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(10, -11); ctx.lineTo(14, -20); ctx.lineTo(5, -13); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FFB870'; ctx.beginPath(); ctx.ellipse(4, 4, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#5C2E0E'; ctx.beginPath(); ctx.ellipse(4, 2, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(2.5, 1, 1.5, 1, 0, 0, Math.PI * 2); ctx.fill();
+  const blink = state === 'idle' && Math.sin(t * 1.2) > .97;
+  ctx.fillStyle = '#3D1C06';
+  if (blink) {
+    ctx.beginPath(); ctx.ellipse(-4, -2, 4, 1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10, -2, 4, 1, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.ellipse(-4, -2, 4, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(10, -2, 4, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.6)';
+    ctx.beginPath(); ctx.ellipse(-5.5, -3.5, 1.5, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(8.5, -3.5, 1.5, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = '#5C2E0E'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(1, 7); ctx.quadraticCurveTo(4, 10, 7, 7); ctx.stroke();
+  ctx.globalAlpha = .26; ctx.fillStyle = '#FF6B6B';
+  ctx.beginPath(); ctx.ellipse(-7, 3, 5, 3, -.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(14, 3, 5, 3, .2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore(); ctx.restore();
+}
+
+function g1DrawBg() {
+  const grd = x1.createLinearGradient(0, 0, 0, c1.height);
+  grd.addColorStop(0, '#FFE8D6'); grd.addColorStop(.5, '#FFF0E4'); grd.addColorStop(1, '#FFD9B8');
+  x1.fillStyle = grd; x1.fillRect(0, 0, c1.width, c1.height);
+  x1.save(); x1.globalAlpha = .13; x1.fillStyle = '#FFD700';
+  x1.beginPath(); x1.ellipse(c1.width * .12, c1.height * .18, 62, 62, 0, 0, Math.PI * 2); x1.fill();
+  x1.globalAlpha = .06; x1.beginPath(); x1.ellipse(c1.width * .12, c1.height * .18, 96, 96, 0, 0, Math.PI * 2); x1.fill();
+  x1.restore();
+}
+
+function g1DrawCloud(cl) {
+  x1.save(); x1.globalAlpha = cl.a; x1.fillStyle = '#fff';
+  x1.beginPath();
+  x1.ellipse(cl.x, cl.y, cl.w * .5, cl.h * .5, 0, 0, Math.PI * 2);
+  x1.ellipse(cl.x - cl.w * .25, cl.y + cl.h * .1, cl.w * .3, cl.h * .4, 0, 0, Math.PI * 2);
+  x1.ellipse(cl.x + cl.w * .25, cl.y + cl.h * .1, cl.w * .35, cl.h * .4, 0, 0, Math.PI * 2);
+  x1.fill(); x1.restore();
+}
+
+function g1DrawGround() {
+  x1.fillStyle = 'rgba(255,210,140,.2)'; x1.fillRect(0, c1.height - 68, c1.width, 68);
+  x1.font = '15px serif'; x1.textAlign = 'center'; x1.globalAlpha = .28;
+  ['🌸', '🌼', '🌷', '🍀', '🌻'].forEach((f, i) => x1.fillText(f, c1.width / 6 * (i + 1), c1.height - 17));
+  x1.globalAlpha = 1;
+}
+
+function g1DrawItem(it) {
+  x1.save(); const bob = Math.sin(it.bob) * 6; x1.translate(it.x, it.y + bob);
+  const s = it.scale + Math.sin(Date.now() / 600 + it.bob) * .04; x1.scale(s, s);
+  if (it.glow > .05) { x1.globalAlpha = it.glow * .28; x1.fillStyle = '#FFE066'; x1.beginPath(); x1.ellipse(0, 0, 25, 25, 0, 0, Math.PI * 2); x1.fill(); x1.globalAlpha = 1; }
+  x1.font = '25px serif'; x1.textAlign = 'center'; x1.textBaseline = 'middle'; x1.fillText(it.emoji, 0, 0);
+  x1.restore();
+}
+
+function g1Update(dt) {
+  g1Clouds.forEach(cl => cl.x -= cl.speed);
+  g1Clouds = g1Clouds.filter(cl => cl.x > -200);
+  if (Math.random() < .004) g1SpawnCloud();
+  if (g1Clouds.length < 4) g1SpawnCloud();
+  if (g1Items.length < 7 && Math.random() < .013) g1SpawnItem();
+  let ax = 0, ay = 0;
+  if (g1Keys.ArrowLeft) ax -= 3.2; if (g1Keys.ArrowRight) ax += 3.2;
+  if (g1Keys.ArrowUp) ay -= 3.2; if (g1Keys.ArrowDown) ay += 3.2;
+  if (g1Mouse) {
+    const dx = g1Mouse.x - p1.x, dy = g1Mouse.y - p1.y, d = Math.hypot(dx, dy);
+    if (d > 8) { ax += dx / d * 3.5; ay += dy / d * 3.5; } else g1Mouse = null;
+  }
+  p1.vx = (p1.vx + ax) * .82; p1.vy = (p1.vy + ay) * .82;
+  const spd = Math.hypot(p1.vx, p1.vy);
+  if (spd > 5) { p1.vx = p1.vx / spd * 5; p1.vy = p1.vy / spd * 5; }
+  p1.x += p1.vx; p1.y += p1.vy;
+  p1.x = Math.max(30, Math.min(c1.width - 30, p1.x));
+  p1.y = Math.max(68, Math.min(c1.height - (window.innerWidth < 600 ? 88 : 22), p1.y));
+  if (spd > .5) {
+    p1.facing = p1.vx > 0 ? 1 : -1; p1.state = 'walk';
+    p1.ft += dt; if (p1.ft > .08) { p1.frame++; p1.ft = 0; }
+    p1.wag += 6; g1StepT -= dt; if (g1StepT <= 0) { sfxStep(); g1StepT = .25; }
+  } else { p1.state = 'idle'; p1.frame = 0; p1.wag += 1.5; }
+  g1Items.forEach(it => {
+    it.bob += it.bs * dt;
+    const dx = it.x - p1.x, dy = it.y - p1.y, d = Math.hypot(dx, dy);
+    it.glow = d < 80 ? Math.max(0, 1 - d / 80) : 0;
+    if (d < 34 && !it.collected) {
+      it.collected = true; it.scale = 1.8; score++; energy = Math.min(100, energy + 8);
+      sfxCollect(); spawnParticles(it.x, it.y - 6);
+      if (score % 3 === 0) toast(MSGS[Math.floor(Math.random() * MSGS.length)]);
+    }
+    if (it.scale > 1) it.scale = Math.max(1, it.scale - .08);
+  });
+  g1Items = g1Items.filter(it => !it.collected || it.scale > 1.05);
+  gameTimer -= dt; updateHUD();
+  if (gameTimer <= 0) endGame(score, 'Happy Walk 🌸');
+}
+
+function g1Draw() {
+  x1.clearRect(0, 0, c1.width, c1.height);
+  g1DrawBg(); g1Clouds.forEach(g1DrawCloud); g1DrawGround();
+  g1Items.forEach(g1DrawItem); drawPom(x1, p1.x, p1.y, p1.facing, p1.state, p1.frame, p1.wag);
+}
+
+function g1Loop(ts) {
+  if (!gameRunning || activeGame !== 1) return;
+  const dt = Math.min((ts - g1LastT) / 1000, .05);
+  g1LastT = ts; g1Update(dt); g1Draw();
+  animId = requestAnimationFrame(g1Loop);
+}
+
+function startG1() {
+  score = 0; energy = 0; gameTimer = DURATION;
+  g1Items = []; g1Clouds = [];
+  p1 = { x: c1.width / 2, y: c1.height / 2, vx: 0, vy: 0, facing: 1, state: 'idle', frame: 0, ft: 0, wag: 0 };
+  g1Mouse = null; activeGame = 1; gameRunning = true;
+  document.getElementById('hudName').textContent = '🌸 Happy Walk';
+  showScreen('g1Screen');
+  for (let i = 0; i < 6; i++) g1SpawnItem();
+  for (let i = 0; i < 3; i++) g1SpawnCloud();
+  if (musicOn) startMusic();
+  g1LastT = performance.now(); animId = requestAnimationFrame(g1Loop);
+  setTimeout(() => toast("น้องหมาพร้อมแล้ว! Let's go! 🐕"), 700);
+}
+
+// Controls
+document.addEventListener('keydown', e => { if (e.key in g1Keys) { g1Keys[e.key] = true; e.preventDefault(); } });
+document.addEventListener('keyup', e => { if (e.key in g1Keys) g1Keys[e.key] = false; });
+c1.addEventListener('mousemove', e => { if (activeGame === 1 && gameRunning) g1Mouse = { x: e.clientX, y: e.clientY }; });
+c1.addEventListener('click', e => { if (activeGame === 1) g1Mouse = { x: e.clientX, y: e.clientY }; });
+c1.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0]; g1Mouse = { x: t.clientX, y: t.clientY }; }, { passive: false });
+c1.addEventListener('touchmove', e => { e.preventDefault(); const t = e.touches[0]; g1Mouse = { x: t.clientX, y: t.clientY }; }, { passive: false });
+document.querySelectorAll('.d-btn').forEach(btn => {
+  const key = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[btn.dataset.dir];
+  btn.addEventListener('touchstart', e => { e.preventDefault(); g1Keys[key] = true; btn.classList.add('pressed'); }, { passive: false });
+  btn.addEventListener('touchend', e => { e.preventDefault(); g1Keys[key] = false; btn.classList.remove('pressed'); }, { passive: false });
+  btn.addEventListener('mousedown', () => g1Keys[key] = true);
+  btn.addEventListener('mouseup', () => g1Keys[key] = false);
+});
+
+/* ══════════════════════════════════════════════════════════════
+   GAME 2 – BUBBLE POP
+══════════════════════════════════════════════════════════════ */
+let g2Interval = null, g2TimerInt = null;
+const G2_EMOJIS = ['🫧', '🌸', '⭐', '🍊', '💛', '🎀', '🌼', '✨', '🍩', '💜', '🩷', '🩵', '🐾', '🌈'];
+const G2_COLORS = ['rgba(255,180,120,.52)', 'rgba(180,200,255,.52)', 'rgba(255,200,220,.52)', 'rgba(200,255,220,.52)', 'rgba(255,240,160,.52)', 'rgba(220,190,255,.52)'];
+
+function g2Pop(el, b) {
+  if (b.popped) return; b.popped = true;
+  const rect = el.getBoundingClientRect();
+  sfxPop(380 + Math.random() * 420);
+  spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  el.style.transform = 'scale(1.55)'; el.style.opacity = '0'; el.style.transition = 'transform .18s,opacity .18s';
+  setTimeout(() => el.remove(), 200);
+  score++; energy = Math.min(100, energy + 6); updateHUD();
+  if (score % 4 === 0) toast(MSGS[Math.floor(Math.random() * MSGS.length)]);
+}
+
+function g2Spawn() {
+  const area = document.getElementById('g2Area');
+  const size = 50 + Math.random() * 44;
+  const el = document.createElement('div'); el.className = 'bubble';
+  el.textContent = G2_EMOJIS[Math.floor(Math.random() * G2_EMOJIS.length)];
+  el.style.cssText = `width:${size}px;height:${size}px;left:${4 + Math.random() * 86}%;bottom:-90px;background:${G2_COLORS[Math.floor(Math.random() * G2_COLORS.length)]};animation-duration:${5 + Math.random() * 8}s;font-size:${size * .5}px;border:1.5px solid rgba(255,255,255,.5);backdrop-filter:blur(2px);box-shadow:inset 0 2px 6px rgba(255,255,255,.4)`;
+  const b = { popped: false };
+  el.addEventListener('click', () => g2Pop(el, b));
+  el.addEventListener('touchstart', e => { e.preventDefault(); g2Pop(el, b); }, { passive: false });
+  area.appendChild(el);
+  el.addEventListener('animationend', () => { if (!b.popped) el.remove(); });
+}
+
+function g2Stop() { clearInterval(g2Interval); clearInterval(g2TimerInt); g2Interval = null; g2TimerInt = null; }
+
+function startG2() {
+  score = 0; energy = 0; gameTimer = DURATION; activeGame = 2; gameRunning = true;
+  document.getElementById('g2Area').innerHTML = '';
+  document.getElementById('hudName').textContent = '🫧 Bubble Pop';
+  showScreen('g2Screen');
+  if (musicOn) startMusic();
+  // spawn speed increases over time
+  let spawnDelay = 800;
+  function scheduleBubble() {
+    if (!gameRunning || activeGame !== 2) return;
+    g2Spawn();
+    spawnDelay = Math.max(300, spawnDelay - 2);
+    g2Interval = setTimeout(scheduleBubble, spawnDelay);
+  }
+  g2Interval = setTimeout(scheduleBubble, 200);
+  for (let i = 0; i < 5; i++) setTimeout(g2Spawn, i * 140);
+  g2TimerInt = setInterval(() => {
+    if (!gameRunning) return;
+    gameTimer -= .1; updateHUD();
+    if (gameTimer <= 0) { g2Stop(); endGame(score, 'Bubble Pop 🫧'); }
+  }, 100);
+  setTimeout(() => toast("Pop all the bubbles! 🫧💥"), 700);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GAME 3 – MEMORY MATCH
+══════════════════════════════════════════════════════════════ */
+const MEM_EMOJIS = ['🐕', '🍊', '🌸', '⭐', '🎀', '🍩', '🌈', '💛', '🌼', '🍀', '🫧', '🐾'];
+let g3Flipped = [], g3Locked = false, g3Matched = 0, g3Total = 0, g3TimerInt = null;
+
+function g3Stop() { clearInterval(g3TimerInt); g3TimerInt = null; }
+
+function g3Build(pairs) {
+  const grid = document.getElementById('memGrid');
+  grid.innerHTML = ''; g3Flipped = []; g3Matched = 0; g3Locked = false;
+  const chosen = MEM_EMOJIS.slice(0, pairs);
+  const deck = [...chosen, ...chosen].sort(() => Math.random() - .5);
+  g3Total = deck.length;
+  const cols = pairs <= 6 ? 4 : 4;
+  grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  const maxW = Math.min(400, window.innerWidth - 36);
+  grid.style.width = maxW + 'px';
+  deck.forEach((emoji, i) => {
+    const card = document.createElement('button');
+    card.className = 'mem-card';
+    card.innerHTML = `<div class="mem-front"></div><div class="mem-back">${emoji}</div>`;
+    card.dataset.emoji = emoji; card.dataset.idx = i;
+    card.addEventListener('click', () => g3Flip(card));
+    grid.appendChild(card);
+  });
+}
+
+function g3Flip(card) {
+  if (g3Locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped'); g3Flipped.push(card); sfxPop(480);
+  if (g3Flipped.length === 2) {
+    g3Locked = true;
+    const [a, b] = g3Flipped;
+    if (a.dataset.emoji === b.dataset.emoji) {
+      setTimeout(() => {
+        a.classList.add('matched'); b.classList.add('matched');
+        sfxMatch();
+        const rb = b.getBoundingClientRect();
+        spawnParticles(rb.left + rb.width / 2, rb.top + rb.height / 2);
+        score += 2; energy = Math.min(100, energy + 12); g3Matched += 2; updateHUD();
+        g3Flipped = []; g3Locked = false;
+        if (score % 4 === 0) toast(MSGS[Math.floor(Math.random() * MSGS.length)]);
+        if (g3Matched === g3Total) setTimeout(() => { g3Stop(); endGame(score, 'Memory Match 🃏'); }, 600);
+      }, 280);
+    } else {
+      setTimeout(() => { a.classList.remove('flipped'); b.classList.remove('flipped'); g3Flipped = []; g3Locked = false; }, 860);
+    }
+  }
+}
+
+function startG3() {
+  score = 0; energy = 0; gameTimer = DURATION * 1.5; activeGame = 3; gameRunning = true;
+  document.getElementById('hudName').textContent = '🃏 Memory Match';
+  const pairs = window.innerWidth < 380 ? 6 : 8;
+  g3Build(pairs); showScreen('g3Screen');
+  if (musicOn) startMusic();
+  g3TimerInt = setInterval(() => {
+    if (!gameRunning) return; gameTimer -= .1; updateHUD();
+    if (gameTimer <= 0) { g3Stop(); endGame(score, 'Memory Match 🃏'); }
+  }, 100);
+  setTimeout(() => toast("Find all the matching pairs! 🃏"), 700);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GAME 4 – BREATHING BUDDY
+══════════════════════════════════════════════════════════════ */
+const BREATH_SEQ = [
+  { label: 'Breathe In 🌬', sub: 'หายใจเข้า...ช้าๆ', dur: 4, scale: 1.75, color: '#B0C0FF' },
+  { label: 'Hold 🤍', sub: 'กลั้นหายใจ...', dur: 4, scale: 1.75, color: '#D0D8FF' },
+  { label: 'Breathe Out 💨', sub: 'หายใจออก...ช้าๆ', dur: 4, scale: 1, color: '#E0E8FF' },
+  { label: 'Rest 🐕', sub: 'พักสักครู่...', dur: 2, scale: 1, color: '#F0F4FF' },
+];
+let g4Running = false, g4TotalCycles = 5, g4CompletedCycles = 0;
+let g4TimerInt = null, g4PhaseTimer = 0, g4PhaseIdx = 0;
+
+function g4Stop() { g4Running = false; clearInterval(g4TimerInt); g4TimerInt = null; }
+
+function g4StartPhase(idx) {
+  g4PhaseIdx = idx % BREATH_SEQ.length;
+  if (idx > 0 && g4PhaseIdx === 0) g4CompletedCycles++;
+  if (g4CompletedCycles >= g4TotalCycles) {
+    setTimeout(() => { g4Stop(); endGame(score, 'Breathing Buddy 🌬'); }, 800);
+    return;
+  }
+  const ph = BREATH_SEQ[g4PhaseIdx];
+  document.getElementById('breathLabel').textContent = ph.label;
+  document.getElementById('breathSub').textContent = ph.sub;
+  document.getElementById('breathCircle').style.transform = `scale(${ph.scale})`;
+  document.getElementById('breathCircle').style.background = `radial-gradient(circle,${ph.color},#8090EE)`;
+  const progress = (g4CompletedCycles * BREATH_SEQ.length + g4PhaseIdx) / (g4TotalCycles * BREATH_SEQ.length) * 100;
+  document.getElementById('breathBarFill').style.width = progress + '%';
+  g4PhaseTimer = ph.dur;
+  score = g4CompletedCycles * 4 + g4PhaseIdx;
+  energy = Math.min(100, progress);
+  updateHUD();
+}
+
+function startG4() {
+  score = 0; energy = 0; g4CompletedCycles = 0; g4PhaseIdx = 0;
+  gameTimer = BREATH_SEQ.reduce((a, b) => a + b.dur, 0) * g4TotalCycles;
+  activeGame = 4; gameRunning = true; g4Running = true;
+  document.getElementById('hudName').textContent = '🌬 Breathing';
+  document.getElementById('breathCircle').style.transition = 'transform 4s ease-in-out,background 1s';
+  document.getElementById('breathBarFill').style.width = '0%';
+  showScreen('g4Screen');
+  if (musicOn) startMusic();
+  let cd = 3;
+  document.getElementById('breathLabel').textContent = 'Get ready...';
+  document.getElementById('breathCount').textContent = cd;
+  document.getElementById('breathSub').textContent = 'Starting in...';
+  const cdInt = setInterval(() => {
+    cd--;
+    document.getElementById('breathCount').textContent = cd > 0 ? cd : '🐕';
+    if (cd <= 0) { clearInterval(cdInt); g4StartPhase(0); }
+  }, 1000);
+  clearInterval(g4TimerInt);
+  g4TimerInt = setInterval(() => {
+    if (!g4Running) return;
+    g4PhaseTimer -= .1; gameTimer -= .1;
+    document.getElementById('breathCount').textContent = Math.max(0, Math.ceil(g4PhaseTimer));
+    updateHUD();
+    if (g4PhaseTimer <= 0) g4StartPhase(g4PhaseIdx + 1);
+  }, 100);
+  setTimeout(() => toast("Follow Pom's breathing rhythm 🌬"), 3800);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GAME 5 – PAINT CANVAS
+══════════════════════════════════════════════════════════════ */
+const c5 = document.getElementById('g5Canvas');
+const x5 = c5.getContext('2d');
+let painting5 = false, last5X = 0, last5Y = 0;
+let brushColor5 = '#FF8C42', brushSize5 = 12;
+const PALETTE5 = ['#FF8C42', '#FF5E7E', '#A78BFA', '#60B8FF', '#34D399', '#FBBF24', '#F87171', '#FFD6E7', '#FFE5CC', '#5C3D2E', '#ffffff', '#222222'];
+
+function p5Resize() {
+  const img = x5.getImageData(0, 0, c5.width, c5.height);
+  c5.width = window.innerWidth; c5.height = window.innerHeight;
+  drawPaintBg(); x5.putImageData(img, 0, 0);
+}
+window.addEventListener('resize', p5Resize);
+
+function drawPaintBg() {
+  x5.fillStyle = '#FFF8F0'; x5.fillRect(0, 0, c5.width, c5.height);
+  x5.save(); x5.globalAlpha = .05; x5.font = '170px serif'; x5.textAlign = 'center'; x5.textBaseline = 'middle';
+  x5.fillText('🐕', c5.width / 2, c5.height / 2); x5.restore();
+}
+
+function p5Stroke(x, y) {
+  x5.beginPath(); x5.moveTo(last5X, last5Y); x5.lineTo(x, y);
+  x5.strokeStyle = brushColor5; x5.lineWidth = brushSize5;
+  x5.lineCap = 'round'; x5.lineJoin = 'round'; x5.stroke();
+  last5X = x; last5Y = y;
+}
+
+c5.addEventListener('mousedown', e => { painting5 = true; last5X = e.clientX; last5Y = e.clientY; });
+c5.addEventListener('mousemove', e => { if (painting5) p5Stroke(e.clientX, e.clientY); });
+c5.addEventListener('mouseup', () => painting5 = false);
+c5.addEventListener('mouseleave', () => painting5 = false);
+c5.addEventListener('touchstart', e => { e.preventDefault(); painting5 = true; last5X = e.touches[0].clientX; last5Y = e.touches[0].clientY; }, { passive: false });
+c5.addEventListener('touchmove', e => { e.preventDefault(); if (painting5) p5Stroke(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+c5.addEventListener('touchend', () => painting5 = false);
+
+function buildPalette5() {
+  const pal = document.getElementById('paintPalette');
+  PALETTE5.forEach(col => {
+    const sw = document.createElement('div'); sw.className = 'pal-swatch';
+    sw.style.background = col;
+    if (col === '#ffffff') sw.style.border = '2px solid #ddd';
+    if (col === brushColor5) sw.classList.add('active');
+    sw.addEventListener('click', () => {
+      brushColor5 = col;
+      document.querySelectorAll('.pal-swatch').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+    });
+    pal.insertBefore(sw, pal.querySelector('.pal-size'));
+  });
+  document.getElementById('brushSize').addEventListener('input', e => brushSize5 = +e.target.value);
+}
+buildPalette5();
+document.getElementById('paintClear').addEventListener('click', () => { drawPaintBg(); toast("Fresh canvas! 🎨"); });
+
+function startG5() {
+  activeGame = 5;
+  c5.width = window.innerWidth; c5.height = window.innerHeight;
+  drawPaintBg();
+  showScreen('g5Screen');
+  if (musicOn) startMusic();
+  setTimeout(() => toast("Paint anything! No rules 🎨🐕"), 600);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════════ */
+document.getElementById('btnStart').addEventListener('click', () => {
+  if (AC.state === 'suspended') AC.resume();
+  showScreen('selectScreen');
+});
+
+document.querySelectorAll('.game-card').forEach(card => {
+  card.addEventListener('click', () => {
+    if (AC.state === 'suspended') AC.resume();
+    const g = +card.dataset.game; lastGameId = g;
+    if (g === 1) startG1();
+    else if (g === 2) startG2();
+    else if (g === 3) startG3();
+    else if (g === 4) startG4();
+    else if (g === 5) startG5();
+  });
+});
+
+document.getElementById('hudHome').addEventListener('click', goHome);
+document.getElementById('paintHome').addEventListener('click', () => { stopMusic(); showScreen('selectScreen'); });
+
+document.getElementById('btnAgain').addEventListener('click', () => {
+  if (lastGameId === 1) startG1();
+  else if (lastGameId === 2) startG2();
+  else if (lastGameId === 3) startG3();
+  else if (lastGameId === 4) startG4();
+  else startG5();
+});
+document.getElementById('btnMenu').addEventListener('click', () => showScreen('selectScreen'));
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  const ico = musicOn ? '🎵' : '🔇';
+  document.getElementById('musicBtn').textContent = ico;
+  document.getElementById('paintMusicBtn').textContent = ico;
+  if (musicOn && (gameRunning || activeGame === 5)) startMusic(); else stopMusic();
+}
+document.getElementById('musicBtn').addEventListener('click', toggleMusic);
+document.getElementById('paintMusicBtn').addEventListener('click', toggleMusic);
+
+// Init paint hud display
+document.getElementById('paintHudEl').style.display = 'none';
+document.getElementById('paintPalette').style.display = 'none';
+
+showScreen('startScreen');
+</script>
+</body>
+</html>
